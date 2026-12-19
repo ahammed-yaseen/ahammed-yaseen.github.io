@@ -336,10 +336,27 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .projects{background:var(--bg);padding:clamp(70px,11vh,120px) clamp(20px,4vw,44px) 40px;scroll-margin-top:10px}
 .projects .h2{margin-bottom:clamp(50px,8vh,80px)}
 .cards{max-width:1120px;margin:0 auto}
-.card-wrap{height:88vh}
-.card{position:sticky;top:calc(72px + var(--i) * 26px)}
+/* Stacked-card scroll effect (all widths): each card sticks near the
+   top of the viewport while the next card scrolls up over it,
+   leaving a stepped strip of each earlier card visible. For the
+   next card to cover a stuck one, all cards must share one sticky
+   container — inside its own wrap a card can only stick until the
+   wrap ends, then it gets pushed away. So the wraps are
+   display:contents and the scroll travel between cards is a bottom
+   margin on each card. It also needs each card shorter than the
+   viewport: tablet portrait already satisfied that (short card,
+   tall screen, which is why the effect showed there), desktop
+   cards were taller than their wrap so they could never stick,
+   and phones had sticky switched off entirely. The rules below cap
+   card height against viewport height on wide/short screens and
+   enable a compact version of the same stacking on phones. The
+   last card has no travel margin, so the FAQ follows straight
+   after it instead of a blank pause. */
+.card-wrap{display:contents}
+.card{position:sticky;top:calc(72px + var(--i) * 26px);margin-bottom:40vh}
+.card-wrap:last-child .card{margin-bottom:0}
 .card-inner{border:2px solid rgba(222,227,238,.85);background:var(--bg);border-radius:clamp(36px,6vw,60px);
-  padding:clamp(18px,3vw,34px);transform-origin:top center}
+  padding:clamp(18px,3vw,34px);transform-origin:top center;box-shadow:0 -18px 50px rgba(0,0,0,.65)}
 .card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(18px,3vh,28px);padding:0 6px}
 .card-head .left{display:flex;align-items:center;gap:clamp(16px,3vw,30px);min-width:0}
 .card-head .num{font-size:clamp(3rem,8vw,6.5rem);font-weight:900;line-height:1;white-space:nowrap;flex:none}
@@ -360,14 +377,45 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .pimg.full{flex:1;height:100%;min-height:calc(clamp(130px,16vw,230px) + clamp(160px,22vw,330px) + 18px)}
 .pimg.full img{opacity:1;visibility:visible;filter:none}
 .card-note{padding:18px 8px 2px;font-weight:300;color:var(--ink-dim);line-height:1.6;max-width:760px}
+/* Wide and/or short screens (desktop, landscape tablet): cap the
+   card's height against viewport height so the whole card fits
+   while stuck; the travel margin gives the next card room to
+   scroll over it. On tall tablet-portrait screens the vh caps are
+   larger than the vw sizes, so nothing changes there. */
+@media (min-width:641px){
+  .card-inner{padding:clamp(16px,2.6vh,34px) clamp(18px,3vw,34px)}
+  .card-head{margin-bottom:clamp(14px,2.2vh,28px)}
+  .card-head .num{font-size:clamp(3rem,min(8vw,11vh),6.5rem)}
+  .pimg.small{height:clamp(120px,min(16vw,19vh),230px)}
+  .pimg.tall{height:clamp(150px,min(22vw,26vh),330px)}
+  .pimg.big,.pimg.full{min-height:calc(clamp(120px,min(16vw,19vh),230px) + clamp(150px,min(22vw,26vh),330px) + 18px)}
+  .card-note{padding-top:clamp(10px,1.6vh,18px)}
+}
+@media (min-width:981px),(min-width:641px) and (max-height:900px){
+  .card{top:calc(44px + var(--i) * 22px);margin-bottom:42vh}
+  .card-wrap:last-child .card{margin-bottom:0}
+}
+/* Phones: same stacking, compact card. Images shrink against
+   viewport height so each card fits on screen while stuck, the
+   sticky offset steps down, and the travel margin gives the
+   next card room to cover the stuck one. */
 @media (max-width:640px){
-  .card-wrap{height:auto;margin-bottom:26px}
-  .card{position:static}
-  .card-imgs{flex-direction:column}
-  .card-imgs .col{width:100%;flex-direction:row}
-  .card-imgs .col .pimg{flex:1;height:150px}
-  .card-imgs .col .pimg.full{height:min(125vw,480px)}
-  .pimg.big{width:100%;min-height:220px}
+  .card{top:calc(14px + var(--i) * 16px);margin-bottom:34svh}
+  .card-wrap:last-child .card{margin-bottom:0}
+  .card-inner{padding:16px;border-radius:32px}
+  .card-head{gap:10px;margin-bottom:14px;padding:0 2px}
+  .card-head .left{gap:14px}
+  .card-head .num{font-size:2.6rem}
+  .card-head .org{font-size:.7rem}
+  .card-head h3{font-size:1.05rem}
+  .card-head .lbtn{padding:8px 16px;font-size:.72rem;letter-spacing:.06em}
+  .card-imgs{flex-direction:column;gap:10px}
+  .card-imgs .col{width:100%;flex-direction:row;gap:10px}
+  .card-imgs .col .pimg{flex:1;height:clamp(104px,15svh,132px)}
+  .card-imgs .col .pimg.full{height:clamp(104px,15svh,132px)}
+  .pimg.big{width:100%;min-height:clamp(168px,24svh,210px)}
+  .pimg>span{padding:8px 12px 10px;font-size:.72rem}
+  .card-note{padding:14px 4px 2px;font-size:.95rem;line-height:1.55}
 }
 
 /* ---------- FAQ ---------- */
